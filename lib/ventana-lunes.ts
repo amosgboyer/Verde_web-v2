@@ -33,6 +33,10 @@ const FIN_SEG = INICIO_SEG + VENTANA_LUNES.duracionMin * 60;
 // el nav — pendiente de arreglar el apilado antes de reactivar).
 const FECHAS_SIN_VENTANA: string[] = ["2026-09-07"];
 
+// QUITADA el 30-11-2026 por Amos: ni banner ni descuento. Para volver a
+// activarla, poner `true` (el resto del código sigue intacto).
+export const VENTANA_LUNES_ACTIVA = false;
+
 // Partes de fecha/hora en Madrid, sin depender del huso del que ejecuta.
 function partesMadrid(now: Date): {
   diaSemana: number;
@@ -72,6 +76,7 @@ export interface EstadoVentana {
 export function estadoVentana(now: Date = new Date()): EstadoVentana {
   const { diaSemana, segundosDelDia, fechaISO } = partesMadrid(now);
   const live =
+    VENTANA_LUNES_ACTIVA &&
     !FECHAS_SIN_VENTANA.includes(fechaISO) &&
     diaSemana === VENTANA_LUNES.diaSemana &&
     segundosDelDia >= INICIO_SEG &&
@@ -99,6 +104,7 @@ export function ventanaAplicaAlPago(
   if (!esMiercolesOJueves(reservationDate)) return false;
   const { diaSemana, segundosDelDia, fechaISO } = partesMadrid(now);
   return (
+    VENTANA_LUNES_ACTIVA &&
     !FECHAS_SIN_VENTANA.includes(fechaISO) &&
     diaSemana === VENTANA_LUNES.diaSemana &&
     segundosDelDia >= INICIO_SEG &&
