@@ -413,6 +413,7 @@ export const PRODUCT_IMAGES: Record<string, string> = {
   "colonche-de-chicharron": "/productos/colonche-de-chicharron.jpg",
   "empanada-de-queso": "/productos/empanada-de-queso-topping.jpg",
   "maduro-con-macambo": "/productos/maduro-con-macambo.jpg",
+  "locro-de-queso": "/productos/locro-de-queso.jpg",
 };
 
 export function imageForProduct(p: { id: string; image?: string }): string | undefined {
@@ -491,11 +492,32 @@ export const EXTRA_SALSAS: Product[] = [
     allergens: ["Lácteos", "Huevos", "Cacahuetes"],
     category: "Salsas",
   },
+  {
+    // 10-12-2026 (Amos): extra para el Locro de Queso (sopa de la semana).
+    // Misma ventana que el locro: se apaga sola el lunes 14.
+    id: "extra-cuerito-chancho",
+    name: "Extra de cuerito de chancho",
+    description: "Cuerito de chancho crocante para acompañar tu locro.",
+    finalPrice: 2,
+    depositAmount: 2,
+    ventana: { desde: "2026-12-10", hasta: "2026-12-13" },
+    entrega: {
+      fechas: ["2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13"],
+      texto: "hasta el domingo 13 de diciembre",
+    },
+    available: true,
+    category: "Salsas",
+  },
 ];
 
 // Toppings que en el popup de salsas van PRIMERO y destacados, ligados a su
 // plato (se muestran con la foto y el nombre del plato al que van).
 export const SALSAS_DESTACADAS: { id: string; baseId: string; etiqueta: string }[] = [
+  {
+    id: "extra-cuerito-chancho",
+    baseId: "locro-de-queso",
+    etiqueta: "Para tu Locro de Queso",
+  },
   {
     id: "extra-empanada-queso-mayo",
     baseId: "empanada-de-queso",
@@ -616,10 +638,31 @@ export const EXTRA_PLATOS: Product[] = [
     category: "maduro",
     image: "/productos/maduro-con-macambo.jpg",
   },
+  {
+    // 10-12-2026 (Amos): sopa de la semana, 12 €. Solo se reserva hasta el
+    // domingo 13 (se apaga sola). Sin escandallo todavía en Verde Host.
+    id: "locro-de-queso",
+    name: "Locro de Queso",
+    description:
+      "Locro de queso tradicional, aguacate y tostado. ¡No olvides pedirlo con tu cuerito de chancho!",
+    finalPrice: 12,
+    depositAmount: 12,
+    available: true,
+    soloNovedades: true,
+    ventana: { desde: "2026-12-10", hasta: "2026-12-13" },
+    entrega: {
+      fechas: ["2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13"],
+      texto: "hasta el domingo 13 de diciembre",
+    },
+    // Queso en el locro y en los dados de encima. El tostado es maíz.
+    allergens: ["Lácteos"],
+    category: "otros",
+    image: "/productos/locro-de-queso.jpg",
+  },
 ];
 
 export function getPlatosExtra(): Product[] {
-  return EXTRA_PLATOS.filter((p) => p.available);
+  return EXTRA_PLATOS.filter((p) => p.available && enVentana(p));
 }
 
 // ─── Categorías ────────────────────────────────────────────────────────────
@@ -886,6 +929,7 @@ export function getPacks(): Product[] {
 // sección de la carta. Antes: ahora-comen-todos-rabo, empanada-de-queso,
 // la-chocletiza, ceviche-jipijapa.
 export const DESTACADOS_IDS: string[] = [
+  "locro-de-queso", // 10-12-2026 (Amos): sopa de la semana, hasta el domingo 13
   "maduro-con-macambo", // 24-11-2026 (Amos): novedad
 ];
 

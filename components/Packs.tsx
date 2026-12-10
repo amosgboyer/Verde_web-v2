@@ -6,7 +6,13 @@ import type { Product } from "@/lib/products";
 import type { WeekendOffer } from "@/lib/offers";
 import { productMatchesOffer, offerBadgeLabel, offerReservationText } from "@/lib/offers";
 import OfferCountdown from "./OfferCountdown";
-import { getPacks, PRODUCT_CHOICES, mismoId, esPlatoDorado, promoVigente, packParaFecha } from "@/lib/products";
+import Image from "next/image";
+import { getPacks, PRODUCT_CHOICES, mismoId, esPlatoDorado, promoVigente, packParaFecha, SALSAS_DESTACADAS, getSalsas, imageForProduct } from "@/lib/products";
+
+// Cinta de la card de Novedades. Por defecto «Nuevo».
+const CINTA_NOVEDAD: Record<string, string> = {
+  "locro-de-queso": "Sopa de la semana",
+};
 
 // Nombre, descripción y PRECIO salen de lib/products.ts — que es lo que cobra
 // el checkout. Antes estaban copiados aquí a mano y un cambio de precio en el
@@ -144,6 +150,13 @@ export default function Packs({ readOnly = false, destacados = [], menuSemana, w
   // Packs con elección (p. ej. Black Friday Dulce: Canoa o Bolón). Igual que la
   // bebida del menú: se elige en la tarjeta y viaja con el evento al carrito.
   const [packChoices, setPackChoices] = useState<Record<string, string>>({});
+  // Extra marcado en la card de Novedades (p. ej. cuerito del locro), por plato.
+  const [extrasNovedad, setExtrasNovedad] = useState<Record<string, boolean>>({});
+  const salsasVigentes = getSalsas();
+  const extraDe = (platoId: string) => {
+    const d = SALSAS_DESTACADAS.find((x) => mismoId(x.baseId, platoId));
+    return d ? salsasVigentes.find((x) => mismoId(x.id, d.id)) : undefined;
+  };
 
   // Día de entrega elegido en el pedido (lo emite ReservationForm). Con él, la
   // tarjeta de Dos Tigrillos enseña el precio que de verdad se va a cobrar.
@@ -327,15 +340,31 @@ export default function Packs({ readOnly = false, destacados = [], menuSemana, w
                   }
                 >
                   <div
-                    className="absolute top-[26px] right-[-44px] w-[160px] text-center text-[0.62rem] font-medium tracking-[0.08em] uppercase py-1"
+                    className={
+                      (CINTA_NOVEDAD[plato.id] ?? "Nuevo").length > 10
+                        ? "absolute top-[40px] right-[-58px] w-[220px] text-center text-[0.58rem] font-semibold tracking-[0.06em] uppercase py-1"
+                        : "absolute top-[26px] right-[-44px] w-[160px] text-center text-[0.62rem] font-medium tracking-[0.08em] uppercase py-1"
+                    }
                     style={{
                       background: "var(--gold, #c8960a)",
                       color: "var(--dark, #1a1a0e)",
                       transform: "rotate(45deg)",
                     }}
                   >
-                    Nuevo
+                    {CINTA_NOVEDAD[plato.id] ?? "Nuevo"}
                   </div>
+
+                  {imageForProduct(plato) && (
+                    <div className="relative w-full max-w-[260px] aspect-square rounded-[10px] overflow-hidden mb-3">
+                      <Image
+                        src={imageForProduct(plato)!}
+                        alt={plato.name}
+                        fill
+                        sizes="260px"
+                        className="object-cover"
+                      />
+                    </div>
+                  )}
 
                   <h3 className="font-sans font-bold text-[1rem] sm:text-[1.15rem] mb-1 text-white">
                     {plato.name}
@@ -363,6 +392,58 @@ export default function Packs({ readOnly = false, destacados = [], menuSemana, w
                       <OfferCountdown offer={weekendOffer} light className="justify-center mt-0.5" />
                     </div>
                   )}
+
+                  {/* Extra del plato (p. ej. cuerito del locro): mismas pastillas
+                      que la elección de los packs. Viaja como línea propia. */}
+                  {!readOnly && extraDe(plato.id) && (() => {
+                    const extra = extraDe(plato.id)!;
+                    const con = !!extrasNovedad[plato.id];
+                    const opciones = [
+                      { valor: false, texto: "Sin extra" },
+                      { valor: true, texto: `${extra.name} · +${fmtPrecio(extra.finalPrice)}` },
+                    ];
+                    return (
+                      <div className="mb-3 sm:mb-4 w-full max-w-[300px]">
+                        <p
+                          className="text-[0.62rem] font-medium tracking-[0.15em] uppercase mb-1.5"
+                          style={{ color: "rgba(245,237,216,0.75)" }}
+                        >
+                          ¿Le pones extra?
+                        </p>
+                        <div className="flex flex-wrap justify-center gap-1.5">
+                          {opciones.map((o) => {
+                            const sel = con === o.valor;
+                            return (
+                              <button
+                                key={o.texto}
+                                type="button"
+                                onClick={() =>
+                                  setExtrasNovedad((m) => ({ ...m, [plato.id]: o.valor }))
+                                }
+                                aria-pressed={sel}
+                                className="rounded-full px-2.5 py-1 text-[0.7rem] font-semibold transition-colors border"
+                                style={
+                                  sel
+                                    ? {
+                                        background: "var(--gold, #c8960a)",
+                                        color: "var(--dark, #1a1a0e)",
+                                        borderColor: "var(--gold, #c8960a)",
+                                      }
+                                    : {
+                                        background: "rgba(255,255,255,0.08)",
+                                        color: "rgba(245,237,216,0.85)",
+                                        borderColor: "rgba(245,237,216,0.3)",
+                                      }
+                                }
+                              >
+                                {o.texto}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   <div className="flex flex-col items-center gap-2 sm:gap-3 mt-auto">
                     <div className="flex flex-col items-center leading-tight">
@@ -393,13 +474,19 @@ export default function Packs({ readOnly = false, destacados = [], menuSemana, w
                     {!readOnly && (
                       <button
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
+                          const extra = extrasNovedad[plato.id] ? extraDe(plato.id) : undefined;
                           window.dispatchEvent(
                             new CustomEvent("verde:add-pack", {
-                              detail: { items: [{ id: plato.id, qty: 1 }] },
+                              detail: {
+                                items: [
+                                  { id: plato.id, qty: 1 },
+                                  ...(extra ? [{ id: extra.id, qty: 1 }] : []),
+                                ],
+                              },
                             })
-                          )
-                        }
+                          );
+                        }}
                         className="text-[0.78rem] font-medium px-6 py-2 rounded-lg text-white transition-colors cursor-pointer border-none"
                         style={{ background: "rgba(255,255,255,0.12)" }}
                       >
