@@ -6,6 +6,7 @@ import type { Product } from "@/lib/products";
 import type { WeekendOffer } from "@/lib/offers";
 import { productMatchesOffer, offerBadgeLabel, offerReservationText } from "@/lib/offers";
 import OfferCountdown from "./OfferCountdown";
+import Image from "next/image";
 import { getPacks, PRODUCT_CHOICES, mismoId, esPlatoDorado, promoVigente, packParaFecha, SALSAS_DESTACADAS, getSalsas, imageForProduct } from "@/lib/products";
 
 // Cinta de la card de Novedades. Por defecto «Nuevo».
@@ -339,7 +340,11 @@ export default function Packs({ readOnly = false, destacados = [], menuSemana, w
                   }
                 >
                   <div
-                    className="absolute top-[26px] right-[-44px] w-[160px] text-center text-[0.62rem] font-medium tracking-[0.08em] uppercase py-1"
+                    className={
+                      (CINTA_NOVEDAD[plato.id] ?? "Nuevo").length > 10
+                        ? "absolute top-[40px] right-[-58px] w-[220px] text-center text-[0.58rem] font-semibold tracking-[0.06em] uppercase py-1"
+                        : "absolute top-[26px] right-[-44px] w-[160px] text-center text-[0.62rem] font-medium tracking-[0.08em] uppercase py-1"
+                    }
                     style={{
                       background: "var(--gold, #c8960a)",
                       color: "var(--dark, #1a1a0e)",
@@ -350,13 +355,15 @@ export default function Packs({ readOnly = false, destacados = [], menuSemana, w
                   </div>
 
                   {imageForProduct(plato) && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={imageForProduct(plato)}
-                      alt={plato.name}
-                      className="w-full max-w-[260px] aspect-square object-cover rounded-[10px] mb-3"
-                      loading="lazy"
-                    />
+                    <div className="relative w-full max-w-[260px] aspect-square rounded-[10px] overflow-hidden mb-3">
+                      <Image
+                        src={imageForProduct(plato)!}
+                        alt={plato.name}
+                        fill
+                        sizes="260px"
+                        className="object-cover"
+                      />
+                    </div>
                   )}
 
                   <h3 className="font-sans font-bold text-[1rem] sm:text-[1.15rem] mb-1 text-white">
@@ -386,6 +393,58 @@ export default function Packs({ readOnly = false, destacados = [], menuSemana, w
                     </div>
                   )}
 
+                  {/* Extra del plato (p. ej. cuerito del locro): mismas pastillas
+                      que la elección de los packs. Viaja como línea propia. */}
+                  {!readOnly && extraDe(plato.id) && (() => {
+                    const extra = extraDe(plato.id)!;
+                    const con = !!extrasNovedad[plato.id];
+                    const opciones = [
+                      { valor: false, texto: "Sin extra" },
+                      { valor: true, texto: `${extra.name} · +${fmtPrecio(extra.finalPrice)}` },
+                    ];
+                    return (
+                      <div className="mb-3 sm:mb-4 w-full max-w-[300px]">
+                        <p
+                          className="text-[0.62rem] font-medium tracking-[0.15em] uppercase mb-1.5"
+                          style={{ color: "rgba(245,237,216,0.75)" }}
+                        >
+                          ¿Le pones extra?
+                        </p>
+                        <div className="flex flex-wrap justify-center gap-1.5">
+                          {opciones.map((o) => {
+                            const sel = con === o.valor;
+                            return (
+                              <button
+                                key={o.texto}
+                                type="button"
+                                onClick={() =>
+                                  setExtrasNovedad((m) => ({ ...m, [plato.id]: o.valor }))
+                                }
+                                aria-pressed={sel}
+                                className="rounded-full px-2.5 py-1 text-[0.7rem] font-semibold transition-colors border"
+                                style={
+                                  sel
+                                    ? {
+                                        background: "var(--gold, #c8960a)",
+                                        color: "var(--dark, #1a1a0e)",
+                                        borderColor: "var(--gold, #c8960a)",
+                                      }
+                                    : {
+                                        background: "rgba(255,255,255,0.08)",
+                                        color: "rgba(245,237,216,0.85)",
+                                        borderColor: "rgba(245,237,216,0.3)",
+                                      }
+                                }
+                              >
+                                {o.texto}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
                   <div className="flex flex-col items-center gap-2 sm:gap-3 mt-auto">
                     <div className="flex flex-col items-center leading-tight">
                       <span
@@ -412,22 +471,6 @@ export default function Packs({ readOnly = false, destacados = [], menuSemana, w
                             : `Edición limitada · quedan ${plato.stockRemaining}`}
                         </span>
                       )}
-                    {!readOnly && extraDe(plato.id) && (
-                      <label
-                        className="flex items-center gap-2 text-[0.74rem] cursor-pointer select-none"
-                        style={{ color: "rgba(255,255,255,0.85)" }}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={!!extrasNovedad[plato.id]}
-                          onChange={(e) =>
-                            setExtrasNovedad((m) => ({ ...m, [plato.id]: e.target.checked }))
-                          }
-                          className="accent-[#c8960a] w-4 h-4"
-                        />
-                        {extraDe(plato.id)!.name} · +{fmtPrecio(extraDe(plato.id)!.finalPrice)}
-                      </label>
-                    )}
                     {!readOnly && (
                       <button
                         type="button"
