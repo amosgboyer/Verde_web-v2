@@ -6,7 +6,12 @@ import type { Product } from "@/lib/products";
 import type { WeekendOffer } from "@/lib/offers";
 import { productMatchesOffer, offerBadgeLabel, offerReservationText } from "@/lib/offers";
 import OfferCountdown from "./OfferCountdown";
-import { getPacks, PRODUCT_CHOICES, mismoId, esPlatoDorado, promoVigente, packParaFecha } from "@/lib/products";
+import { getPacks, PRODUCT_CHOICES, mismoId, esPlatoDorado, promoVigente, packParaFecha, SALSAS_DESTACADAS, getSalsas, imageForProduct } from "@/lib/products";
+
+// Cinta de la card de Novedades. Por defecto «Nuevo».
+const CINTA_NOVEDAD: Record<string, string> = {
+  "locro-de-queso": "Sopa de la semana",
+};
 
 // Nombre, descripción y PRECIO salen de lib/products.ts — que es lo que cobra
 // el checkout. Antes estaban copiados aquí a mano y un cambio de precio en el
@@ -144,6 +149,13 @@ export default function Packs({ readOnly = false, destacados = [], menuSemana, w
   // Packs con elección (p. ej. Black Friday Dulce: Canoa o Bolón). Igual que la
   // bebida del menú: se elige en la tarjeta y viaja con el evento al carrito.
   const [packChoices, setPackChoices] = useState<Record<string, string>>({});
+  // Extra marcado en la card de Novedades (p. ej. cuerito del locro), por plato.
+  const [extrasNovedad, setExtrasNovedad] = useState<Record<string, boolean>>({});
+  const salsasVigentes = getSalsas();
+  const extraDe = (platoId: string) => {
+    const d = SALSAS_DESTACADAS.find((x) => mismoId(x.baseId, platoId));
+    return d ? salsasVigentes.find((x) => mismoId(x.id, d.id)) : undefined;
+  };
 
   // Día de entrega elegido en el pedido (lo emite ReservationForm). Con él, la
   // tarjeta de Dos Tigrillos enseña el precio que de verdad se va a cobrar.
@@ -334,8 +346,18 @@ export default function Packs({ readOnly = false, destacados = [], menuSemana, w
                       transform: "rotate(45deg)",
                     }}
                   >
-                    Nuevo
+                    {CINTA_NOVEDAD[plato.id] ?? "Nuevo"}
                   </div>
+
+                  {imageForProduct(plato) && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={imageForProduct(plato)}
+                      alt={plato.name}
+                      className="w-full max-w-[260px] aspect-square object-cover rounded-[10px] mb-3"
+                      loading="lazy"
+                    />
+                  )}
 
                   <h3 className="font-sans font-bold text-[1rem] sm:text-[1.15rem] mb-1 text-white">
                     {plato.name}
@@ -390,16 +412,38 @@ export default function Packs({ readOnly = false, destacados = [], menuSemana, w
                             : `Edición limitada · quedan ${plato.stockRemaining}`}
                         </span>
                       )}
+                    {!readOnly && extraDe(plato.id) && (
+                      <label
+                        className="flex items-center gap-2 text-[0.74rem] cursor-pointer select-none"
+                        style={{ color: "rgba(255,255,255,0.85)" }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={!!extrasNovedad[plato.id]}
+                          onChange={(e) =>
+                            setExtrasNovedad((m) => ({ ...m, [plato.id]: e.target.checked }))
+                          }
+                          className="accent-[#c8960a] w-4 h-4"
+                        />
+                        {extraDe(plato.id)!.name} · +{fmtPrecio(extraDe(plato.id)!.finalPrice)}
+                      </label>
+                    )}
                     {!readOnly && (
                       <button
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
+                          const extra = extrasNovedad[plato.id] ? extraDe(plato.id) : undefined;
                           window.dispatchEvent(
                             new CustomEvent("verde:add-pack", {
-                              detail: { items: [{ id: plato.id, qty: 1 }] },
+                              detail: {
+                                items: [
+                                  { id: plato.id, qty: 1 },
+                                  ...(extra ? [{ id: extra.id, qty: 1 }] : []),
+                                ],
+                              },
                             })
-                          )
-                        }
+                          );
+                        }}
                         className="text-[0.78rem] font-medium px-6 py-2 rounded-lg text-white transition-colors cursor-pointer border-none"
                         style={{ background: "rgba(255,255,255,0.12)" }}
                       >
