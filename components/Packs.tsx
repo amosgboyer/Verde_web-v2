@@ -342,8 +342,8 @@ export default function Packs({ readOnly = false, destacados = [], menuSemana, w
                   <div
                     className={
                       (CINTA_NOVEDAD[plato.id] ?? "Nuevo").length > 10
-                        ? "absolute top-[40px] right-[-58px] w-[220px] text-center text-[0.58rem] font-semibold tracking-[0.06em] uppercase py-1"
-                        : "absolute top-[26px] right-[-44px] w-[160px] text-center text-[0.62rem] font-medium tracking-[0.08em] uppercase py-1"
+                        ? "absolute z-10 top-[40px] right-[-58px] w-[220px] text-center text-[0.58rem] font-semibold tracking-[0.06em] uppercase py-1"
+                        : "absolute z-10 top-[26px] right-[-44px] w-[160px] text-center text-[0.62rem] font-medium tracking-[0.08em] uppercase py-1"
                     }
                     style={{
                       background: "var(--gold, #c8960a)",

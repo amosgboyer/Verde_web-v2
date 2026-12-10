@@ -516,7 +516,7 @@ export const SALSAS_DESTACADAS: { id: string; baseId: string; etiqueta: string }
   {
     id: "extra-cuerito-chancho",
     baseId: "locro-de-queso",
-    etiqueta: "Para tu Locro de Queso",
+    etiqueta: "Para tu Locro de Papa",
   },
   {
     id: "extra-empanada-queso-mayo",
@@ -642,9 +642,9 @@ export const EXTRA_PLATOS: Product[] = [
     // 10-12-2026 (Amos): sopa de la semana, 12 €. Solo se reserva hasta el
     // domingo 13 (se apaga sola). Sin escandallo todavía en Verde Host.
     id: "locro-de-queso",
-    name: "Locro de Queso",
+    name: "Locro de Papa",
     description:
-      "Locro de queso tradicional, aguacate y tostado. ¡No olvides pedirlo con tu cuerito de chancho!",
+      "Locro de papa tradicional con queso, aguacate y tostado. ¡No olvides pedirlo con tu cuerito de chancho!",
     finalPrice: 12,
     depositAmount: 12,
     available: true,
