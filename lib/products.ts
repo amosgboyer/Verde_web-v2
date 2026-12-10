@@ -639,14 +639,14 @@ export const EXTRA_PLATOS: Product[] = [
     image: "/productos/maduro-con-macambo.jpg",
   },
   {
-    // 10-12-2026 (Amos): sopa de la semana, 12 €. Solo se reserva hasta el
+    // 10-12-2026 (Amos): sopa de la semana, 10 € (antes 12 €). Solo se reserva hasta el
     // domingo 13 (se apaga sola). Sin escandallo todavía en Verde Host.
     id: "locro-de-queso",
     name: "Locro de Papa",
     description:
       "Locro de papa tradicional con queso, aguacate y tostado. ¡No olvides pedirlo con tu cuerito de chancho!",
-    finalPrice: 12,
-    depositAmount: 12,
+    finalPrice: 10,
+    depositAmount: 10,
     available: true,
     soloNovedades: true,
     ventana: { desde: "2026-12-10", hasta: "2026-12-13" },
