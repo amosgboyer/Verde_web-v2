@@ -494,16 +494,16 @@ export const EXTRA_SALSAS: Product[] = [
   },
   {
     // 10-12-2026 (Amos): extra para el Locro de Queso (sopa de la semana).
-    // Misma ventana que el locro: se apaga sola el lunes 14.
+    // 15-12-2026 (Amos): se reabre con el locro. Misma ventana: se apaga sola el lunes 21.
     id: "extra-cuerito-chancho",
     name: "Extra de cuerito de chancho",
     description: "Cuerito de chancho crocante para acompañar tu locro.",
     finalPrice: 2,
     depositAmount: 2,
-    ventana: { desde: "2026-12-10", hasta: "2026-12-13" },
+    ventana: { desde: "2026-12-15", hasta: "2026-12-20" },
     entrega: {
-      fechas: ["2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13"],
-      texto: "hasta el domingo 13 de diciembre",
+      fechas: ["2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20"],
+      texto: "hasta el domingo 20 de diciembre",
     },
     available: true,
     category: "Salsas",
@@ -639,8 +639,9 @@ export const EXTRA_PLATOS: Product[] = [
     image: "/productos/maduro-con-macambo.jpg",
   },
   {
-    // 10-12-2026 (Amos): sopa de la semana, 10 € (antes 12 €). Solo se reserva hasta el
-    // domingo 13 (se apaga sola). Sin escandallo todavía en Verde Host.
+    // 10-12-2026 (Amos): sopa de la semana, 10 € (antes 12 €).
+    // 15-12-2026 (Amos): se reabre a 10 €. Entregas de miércoles 16 a domingo 20
+    // (lunes y martes cerrado); se apaga sola el lunes 21. Sin escandallo todavía en Verde Host.
     id: "locro-de-queso",
     name: "Locro de Papa",
     description:
@@ -649,10 +650,10 @@ export const EXTRA_PLATOS: Product[] = [
     depositAmount: 10,
     available: true,
     soloNovedades: true,
-    ventana: { desde: "2026-12-10", hasta: "2026-12-13" },
+    ventana: { desde: "2026-12-15", hasta: "2026-12-20" },
     entrega: {
-      fechas: ["2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13"],
-      texto: "hasta el domingo 13 de diciembre",
+      fechas: ["2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20"],
+      texto: "hasta el domingo 20 de diciembre",
     },
     // Queso en el locro y en los dados de encima. El tostado es maíz.
     allergens: ["Lácteos"],
@@ -929,7 +930,7 @@ export function getPacks(): Product[] {
 // sección de la carta. Antes: ahora-comen-todos-rabo, empanada-de-queso,
 // la-chocletiza, ceviche-jipijapa.
 export const DESTACADOS_IDS: string[] = [
-  "locro-de-queso", // 10-12-2026 (Amos): sopa de la semana, hasta el domingo 13
+  "locro-de-queso", // 15-12-2026 (Amos): sopa de la semana, hasta el domingo 20
   "maduro-con-macambo", // 24-11-2026 (Amos): novedad
 ];
 
