@@ -70,8 +70,8 @@ const CIERRE_POR_FECHA: Record<
   string,
   { cerrado?: boolean; hasta?: string; sinFranjas?: string[] }
 > = {
-  // 17-12-2026 (Amos): viernes 18, pedidos solo hasta las 10:00.
-  "2026-12-18": { hasta: "10:00" },
+  // 17-12-2026 (Amos): viernes 18, sin la franja de las 10:00.
+  "2026-12-18": { sinFranjas: ["10:00"] },
 };
 
 const NOMBRE_DIA: Record<number, string> = {
