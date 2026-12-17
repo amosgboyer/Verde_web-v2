@@ -63,6 +63,17 @@ const DIAS_CIERRE_SEMANAL: number[] = [1, 2]; // lunes y martes
 // días usa el endTime global. Domingo: última franja a las 13:00 (cierra después).
 const ENDTIME_POR_DIA: Record<number, string> = {};
 
+// Cierres puntuales por FECHA (YYYY-MM-DD), sin tocar la hoja. Mandan sobre
+// todo lo demás. "cerrado" = día entero cerrado; "hasta" = hora del último
+// pedido de ese día; "sinFranjas" = franjas concretas que se quitan ese día.
+const CIERRE_POR_FECHA: Record<
+  string,
+  { cerrado?: boolean; hasta?: string; sinFranjas?: string[] }
+> = {
+  // 17-12-2026 (Amos): viernes 18, sin la franja de las 10:00.
+  "2026-12-18": { sinFranjas: ["10:00"] },
+};
+
 const NOMBRE_DIA: Record<number, string> = {
   0: "domingo", 1: "lunes", 2: "martes", 3: "miércoles",
   4: "jueves", 5: "viernes", 6: "sábado",
@@ -151,6 +162,11 @@ export async function getAvailabilityDays(): Promise<DayAvailability[]> {
       return { date: dayDate, status: "past_or_today", note: "", slots: [] };
     }
 
+    const cierre = CIERRE_POR_FECHA[dayDate];
+    if (cierre?.cerrado) {
+      return { date: dayDate, status: "closed", note: "Cerrado", slots: [] };
+    }
+
     if (!day.isOpen) {
       return { date: dayDate, status: "closed", note: day.note, slots: [] };
     }
@@ -161,10 +177,12 @@ export async function getAvailabilityDays(): Promise<DayAvailability[]> {
 
     // Cierre anticipado por día de la semana (p. ej. domingo hasta 13:00). Si el
     // día tiene endTime propio, se recalculan sus franjas; si no, usa el global.
-    const endDia = ENDTIME_POR_DIA[diaSemanaDe(dayDate)];
-    const slotsDelDia = endDia
-      ? buildTimeSlots(settings.reservationStartTime, endDia, settings.slotIntervalMinutes)
-      : timeSlots;
+    const endDia = cierre?.hasta ?? ENDTIME_POR_DIA[diaSemanaDe(dayDate)];
+    const slotsDelDia = (
+      endDia
+        ? buildTimeSlots(settings.reservationStartTime, endDia, settings.slotIntervalMinutes)
+        : timeSlots
+    ).filter((t) => !cierre?.sinFranjas?.includes(normalizeTime(t)));
 
     const slots: TimeSlot[] = slotsDelDia.map((time) => {
       const normTime = normalizeTime(time);
