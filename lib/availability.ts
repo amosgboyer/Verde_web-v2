@@ -72,6 +72,9 @@ const CIERRE_POR_FECHA: Record<
 > = {
   // 17-12-2026 (Amos): viernes 18, sin la franja de las 10:00.
   "2026-12-18": { sinFranjas: ["10:00"] },
+  // 18-12-2026 (Amos): Nochebuena y Nochevieja cerrado todo el día.
+  "2026-12-24": { cerrado: true },
+  "2026-12-31": { cerrado: true },
 };
 
 const NOMBRE_DIA: Record<number, string> = {
