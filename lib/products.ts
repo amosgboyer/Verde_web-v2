@@ -495,6 +495,7 @@ export const EXTRA_SALSAS: Product[] = [
   {
     // 10-12-2026 (Amos): extra para el Locro de Queso (sopa de la semana).
     // 15-12-2026 (Amos): se reabre con el locro. Misma ventana: se apaga sola el lunes 21.
+    // 20-12-2026 (Amos): se quita el extra de cuerito (no sale en la tarjeta ni en el popup).
     id: "extra-cuerito-chancho",
     name: "Extra de cuerito de chancho",
     description: "Cuerito de chancho crocante para acompañar tu locro.",
@@ -505,7 +506,7 @@ export const EXTRA_SALSAS: Product[] = [
       fechas: ["2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20"],
       texto: "hasta el domingo 20 de diciembre",
     },
-    available: true,
+    available: false,
     category: "Salsas",
   },
 ];
@@ -645,7 +646,7 @@ export const EXTRA_PLATOS: Product[] = [
     id: "locro-de-queso",
     name: "Locro de Papa",
     description:
-      "Locro de papa tradicional con queso, aguacate y tostado. ¡No olvides pedirlo con tu cuerito de chancho!",
+      "Locro de papa tradicional con queso, aguacate y tostado.",
     finalPrice: 10,
     depositAmount: 10,
     available: true,
