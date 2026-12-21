@@ -74,6 +74,7 @@ const CIERRE_POR_FECHA: Record<
   "2026-12-18": { sinFranjas: ["10:00"] },
   // 18-12-2026 (Amos): Nochebuena y Nochevieja cerrado todo el día.
   "2026-12-24": { cerrado: true },
+  "2026-12-25": { cerrado: true }, // 21-12-2026 (Amos): Navidad cerrado.
   "2026-12-31": { cerrado: true },
 };
 
