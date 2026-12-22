@@ -743,6 +743,10 @@ const AGOTADOS_TEMPORALES: { id: string; hasta: string }[] = [
   { id: "patacón-con-rabo-de-toto", hasta: "2026-09-01" },
   // Pedido de Amos (02-10): sold out hasta el martes; vuelve solo el miércoles 07.
   { id: "ceviche-jipijapa", hasta: "2026-10-06" },
+  // Pedido de Amos (22-12): cerrado hasta la semana que viene; vuelve solo el
+  // lunes 28. Dos ids: el de la hoja y el del catálogo de respaldo.
+  { id: "patacón-con-rabo-de-toto", hasta: "2026-12-27" },
+  { id: "patacon-rabo-toro", hasta: "2026-12-27" },
 ];
 
 /**
